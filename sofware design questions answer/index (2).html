@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Draw Before You Build: UML Drawing Sheets</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Source+Serif+4:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#e9eef7;--grid:#d3dcec;--ink:#10203d;--muted:#4a5a78;--line:#10203d;
+  --paper:#fbfcff;--accent:#2447d8;--mark:#f2c230;--tint:#dfe7fb;--code:#f1f4fb;
+  --head:"Bricolage Grotesque","Trebuchet MS",Verdana,sans-serif;
+  --body:"Source Serif 4",Georgia,serif;
+  --mono:"JetBrains Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0b1c3a;--grid:#173160;--ink:#e3ebff;--muted:#a3b6dc;--line:#8fb0ff;
+  --paper:#fbfcff;--accent:#8fb0ff;--mark:#f2c230;--tint:#13295a;--code:#0e2248}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;color:var(--ink);font:18px/1.72 var(--body);
+  background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:32px 32px}
+.wrap{max-width:1040px;margin:0 auto;padding:0 5vw}
+h1,h2,h3,nav,.tb{font-family:var(--head)}
+code,pre{font-family:var(--mono)}
+
+/* top bar */
+nav{position:sticky;top:0;z-index:9;background:var(--bg);border-bottom:2px solid var(--line)}
+nav .wrap{display:flex;gap:6px 22px;flex-wrap:wrap;align-items:center;padding-top:10px;padding-bottom:10px}
+nav b{margin-right:auto;font-weight:800}
+nav a{color:var(--ink);text-decoration:none;font-weight:500;font-size:.95rem;padding:2px 0;border-bottom:3px solid transparent}
+nav a:hover,nav a:focus-visible{border-color:var(--mark);outline:none}
+
+/* hero */
+.hero{padding:72px 0 56px}
+h1{font-size:clamp(2.6rem,7vw,5rem);line-height:.98;margin:0;letter-spacing:-.03em;font-weight:800}
+h1 span{background:linear-gradient(transparent 62%,var(--mark) 62% 92%,transparent 92%)}
+.hero p{margin:20px 0 0;max-width:46ch;color:var(--muted)}
+.tb{border:2px solid var(--line);background:var(--paper);color:#10203d;font-size:.9rem;width:100%;border-collapse:collapse}
+.tb td{border:1px solid #10203d;padding:7px 12px}
+.tb td:first-child{background:#dfe7fb;font-weight:700;width:38%}
+@media(max-width:760px){.hero{padding-top:44px}}
+
+/* sheets */
+.sheet{background:var(--paper);color:#10203d;border:2px solid #10203d;margin:0 0 56px;box-shadow:8px 8px 0 var(--line)}
+.sheet-head{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between;padding:22px 30px 16px;border-bottom:2px solid #10203d;background:#dfe7fb}
+.sheet-head h2{margin:0;font-size:clamp(1.7rem,4vw,2.4rem);letter-spacing:-.02em;font-weight:800}
+.sheet-head p{margin:0;font-style:italic;color:#34456b}
+.cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.seg{padding:26px 30px}
+.seg+.seg{border-top:1px solid #10203d}
+.cols>.seg:first-child{border-right:1px solid #10203d;grid-row:span 2}
+.seg h3{margin:0 0 12px;font-size:1.05rem;font-weight:700;display:inline-block;padding:2px 10px 2px 8px;border-left:6px solid #2447d8;background:#eef2fd}
+.seg p{margin:0 0 12px}
+.seg ul{margin:0;padding-left:1.15em}
+.seg li{margin:7px 0}
+.seg li::marker{color:#2447d8}
+.fig{background:#fff;background-image:radial-gradient(#c9d4ee 1px,transparent 1px);background-size:16px 16px}
+.mermaid{display:flex;justify-content:center;overflow-x:auto;margin:0}
+figcaption{font-size:.85rem;color:#4a5a78;text-align:center;margin-top:10px;font-family:var(--mono)}
+pre{background:var(--code);color:#10203d;border:1px solid #10203d;padding:14px 16px;overflow-x:auto;font-size:13px;line-height:1.55;margin:12px 0 0}
+.tbl{border-collapse:collapse;width:100%;font-size:.92rem;display:block;overflow-x:auto}
+.tbl th,.tbl td{border:1px solid #10203d;padding:6px 10px;text-align:left;vertical-align:top}
+.tbl th{background:#dfe7fb;font-family:var(--head)}
+.foot{display:grid;grid-template-columns:repeat(3,1fr);border-top:2px solid #10203d;font-family:var(--head);font-size:.85rem}
+.foot div{padding:8px 14px;border-right:1px solid #10203d}
+.foot div:last-child{border-right:0}
+.foot b{display:block;color:#4a5a78;font-weight:500}
+@media(max-width:820px){
+  .cols{grid-template-columns:1fr}
+  .cols>.seg:first-child{border-right:0;grid-row:auto}
+  .seg{padding:22px 18px}.sheet-head{padding:18px}
+  .foot{grid-template-columns:1fr}.foot div{border-right:0;border-bottom:1px solid #10203d}
+}
+
+/* wrap-up */
+.join{background:var(--paper);color:#10203d;border:2px solid #10203d;padding:26px 30px;margin-bottom:56px}
+.join h2{margin:0 0 8px;font-size:1.7rem}
+.chain{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 0;font-family:var(--head);font-weight:700}
+.chain span{border:2px solid #10203d;padding:6px 14px;background:#eef2fd}
+.chain i{font-style:normal;color:#2447d8}
+footer{border-top:2px solid var(--line);padding:22px 0 40px;font-size:.88rem;color:var(--muted);background:var(--bg)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap"><b>UML Sheets</b><a href="#usecase">Use Case</a><a href="#class">Class</a><a href="#sequence">Sequence</a><a href="#state">State</a><a href="#activity">Activity</a><a href="#package">Package</a></div></nav>
+
+<div class="wrap">
+<header class="hero">
+  <div>
+    <h1>Draw the system <span>before</span> you build it.</h1>
+    <p>Six UML diagrams, each on its own drawing sheet: the theory behind it, the diagram itself, and how it is used on a real project.</p>
+  </div>
+</header>
+
+<main>
+
+<!-- SHEET 1 -->
+<section class="sheet" id="usecase">
+  <div class="sheet-head"><h2>Use Case Diagram</h2><p>What will the system do, and for whom?</p></div>
+  <div class="cols">
+    <div class="seg"><h3>Theory</h3>
+      <p>A use case diagram looks at the system from the outside. It ignores how the work is done and records only what each user wants to achieve.</p>
+      <ul>
+        <li><b>Actor:</b> anyone or anything that uses the system, such as a person or another system.</li>
+        <li><b>Use case:</b> one goal of an actor, for example <i>Borrow Book</i>.</li>
+        <li><b>System boundary:</b> the box that separates the system from its actors.</li>
+        <li><b>include:</b> pulls a complex part of the normal flow into its own use case.</li>
+        <li><b>extend:</b> pulls an optional or exceptional branch into its own use case.</li>
+        <li><b>Generalization:</b> a specialized use case or actor refines a general one.</li>
+      </ul>
+      <p style="margin-top:12px">Every use case gets a written spec: ID, actors, preconditions, flow of events and postconditions.</p>
+    </div>
+    <div class="seg fig"><h3>The diagram</h3>
+<pre class="mermaid" style="background:none;border:0;padding:0">
+flowchart LR
+  M([Member])
+  L([Librarian])
+  subgraph S[Library System]
+    U1((Search Book))
+    U2((Borrow Book))
+    U3((Return Book))
+    U4((Pay Fine))
+    U5((Add Book))
+    U6((Log In))
+  end
+  M --- U1
+  M --- U2
+  M --- U3
+  L --- U3
+  L --- U5
+  U2 -. include .-> U6
+  U4 -. extend .-> U3
+</pre>
+      <figcaption>Fig. 1: Library system use cases</figcaption>
+    </div>
+    <div class="seg"><h3>In the real world</h3>
+      <p>Teams draw this in client meetings to agree on scope before any code exists. Each use case later becomes a feature, a user story and a set of test cases. A mobile wallet, for instance, would have Customer, Agent and Merchant as actors.</p>
+      <p><b>Mini project:</b> write the spec for one use case.</p>
+      <table class="tbl">
+        <tr><th>Field</th><th>Borrow Book</th></tr>
+        <tr><td>Actor</td><td>Member</td></tr>
+        <tr><td>Precondition</td><td>Member is logged in</td></tr>
+        <tr><td>Flow</td><td>1. Member picks a book. 2. System checks availability and loan limit. 3. System records the loan and due date. 4. System shows a confirmation.</td></tr>
+        <tr><td>Alternative</td><td>Book unavailable: system offers a reservation.</td></tr>
+        <tr><td>Postcondition</td><td>Book status is "Borrowed".</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="foot"><div><b>Sheet</b>1 of 6</div><div><b>Project stage</b>Requirements</div><div><b>Answers</b>What and for whom</div></div>
+</section>
+
+<!-- SHEET 2 -->
+<section class="sheet" id="class">
+  <div class="sheet-head"><h2>Class Diagram</h2><p>Which classes exist, and how are they related?</p></div>
+  <div class="cols">
+    <div class="seg"><h3>Theory</h3>
+      <p>A class diagram shows the static structure of the system. Each class is a box with a name, attributes and operations. A <code>-</code> marks private and a <code>+</code> marks public.</p>
+      <ul>
+        <li><b>Association:</b> objects of two classes work together. Multiplicity such as <code>1</code>, <code>*</code> or <code>0..1</code> sits at each end.</li>
+        <li><b>Aggregation (hollow diamond):</b> a part-whole link where parts can be shared, like two orders using one address.</li>
+        <li><b>Composition (filled diamond):</b> a strong part-whole link. The whole creates its parts and never shares them, like a building and its rooms.</li>
+        <li><b>Generalization:</b> inheritance, drawn with a hollow triangle.</li>
+        <li><b>Interface:</b> a contract that unrelated classes can fulfil, so an employee and an ATM can both play the role of cashier.</li>
+      </ul>
+    </div>
+    <div class="seg fig"><h3>The diagram</h3>
+<pre class="mermaid" style="background:none;border:0;padding:0">
+classDiagram
+  class Person{
+    -name: String
+    -email: String
+  }
+  class Member{
+    -memberId: int
+    +borrow(b: Book): Loan
+  }
+  class Librarian{
+    +addBook(b: Book)
+  }
+  class Book{
+    -isbn: String
+    -title: String
+    +isAvailable(): boolean
+  }
+  class Loan{
+    -dueDate: Date
+    +isOverdue(): boolean
+  }
+  class Library
+  class Shelf
+  Person <|-- Member
+  Person <|-- Librarian
+  Member "1" --> "*" Loan : makes
+  Loan "*" --> "1" Book : of
+  Library "1" *-- "*" Shelf : has
+  Shelf "1" o-- "*" Book : holds
+</pre>
+      <figcaption>Fig. 2: Library domain classes</figcaption>
+    </div>
+    <div class="seg"><h3>In the real world</h3>
+      <p>This is the diagram developers use most. It guides database tables, agrees the code structure across a team and maps almost line for line onto Java, C# or Python classes.</p>
+<pre>class Library {            // composition
+  private List&lt;Shelf&gt; shelves = new ArrayList&lt;&gt;();
+  Library() { shelves.add(new Shelf()); }
+}
+class Shelf {              // aggregation
+  private List&lt;Book&gt; books = new ArrayList&lt;&gt;();
+  void add(Book b) { books.add(b); }
+}
+class Member extends Person { // generalization
+  Loan borrow(Book b) { /* ... */ }
+}</pre>
+      <p style="margin-top:12px"><b>Mini project:</b> build a console library app from these classes. Write Book, Member and Loan first, then make <code>borrow()</code> fail when the book is not available.</p>
+    </div>
+  </div>
+  <div class="foot"><div><b>Sheet</b>2 of 6</div><div><b>Project stage</b>Design</div><div><b>Answers</b>What things exist</div></div>
+</section>
+
+<!-- SHEET 3 -->
+<section class="sheet" id="sequence">
+  <div class="sheet-head"><h2>Sequence Diagram</h2><p>In what order do objects talk to each other?</p></div>
+  <div class="cols">
+    <div class="seg"><h3>Theory</h3>
+      <p>A class diagram does not say how objects collaborate to deliver a use case. A sequence diagram does, with time running from top to bottom.</p>
+      <ul>
+        <li><b>Lifeline:</b> the dashed line under each object.</li>
+        <li><b>Activation:</b> the thin rectangle that shows a method is running.</li>
+        <li><b>Message:</b> one object calling a method on another.</li>
+        <li><b>opt / alt:</b> an optional or alternative flow guarded by a condition.</li>
+        <li><b>loop:</b> a repeated interaction, such as summing every item on a bill.</li>
+      </ul>
+      <p style="margin-top:12px">Check yourself: every message must match an association and a method in the class diagram. If it does not, one of the two diagrams is wrong.</p>
+    </div>
+    <div class="seg fig"><h3>The diagram</h3>
+<pre class="mermaid" style="background:none;border:0;padding:0">
+sequenceDiagram
+  actor M as Member
+  participant UI as :GUI
+  participant MB as :Member
+  participant B as :Book
+  participant L as :Loan
+  M->>UI: borrow(book)
+  UI->>MB: borrow(book)
+  MB->>B: isAvailable()
+  B-->>MB: true or false
+  opt book is available
+    MB->>L: create(book, dueDate)
+    L->>B: markBorrowed()
+  end
+  MB-->>UI: Loan or error
+  UI-->>M: show result
+</pre>
+      <figcaption>Fig. 3: Borrow Book interaction</figcaption>
+    </div>
+    <div class="seg"><h3>In the real world</h3>
+      <p>Sequence diagrams are how teams design API flows: which service calls which, and when. A shop checkout is a typical case: Browser, Order Service, Payment Gateway, Inventory. They also help trace bugs and onboard new developers.</p>
+<pre>Loan borrow(Book b) {
+  if (!b.isAvailable())
+    throw new IllegalStateException("Not available");
+  Loan loan = new Loan(b, LocalDate.now().plusDays(14));
+  b.markBorrowed();
+  return loan;
+}</pre>
+      <p style="margin-top:12px"><b>Mini project:</b> add an <code>alt</code> block to the diagram so that an unavailable book creates a reservation instead of an error, then update the code to match.</p>
+    </div>
+  </div>
+  <div class="foot"><div><b>Sheet</b>3 of 6</div><div><b>Project stage</b>Detailed design</div><div><b>Answers</b>How it happens</div></div>
+</section>
+
+<section class="sheet" id="state">
+  <div class="sheet-head"><h2>State Diagram</h2><p>How does one object behave as events happen over time?</p></div>
+  <div class="cols">
+    <div class="seg"><h3>Theory</h3>
+      <p>A state diagram describes the life of a single object, or of a whole system. At any moment it is in exactly one state, and events move it to another.</p>
+      <ul>
+        <li><b>State:</b> a rounded rectangle. A black dot marks the start and a ringed dot marks the end.</li>
+        <li><b>Transition:</b> an arrow labelled <code>trigger [guard] / action</code>. The guard must be true for the trigger to fire.</li>
+        <li><b>entry / exit / do:</b> behaviour that runs when a state is entered, left, or while it lasts.</li>
+        <li><b>Time-outs:</b> a transition like <code>after(14 days)</code> fires when time passes, as in a traffic light.</li>
+      </ul>
+    </div>
+    <div class="seg fig"><h3>The diagram</h3>
+<pre class="mermaid" style="background:none;border:0;padding:0">
+stateDiagram-v2
+  [*] --> Available
+  Available --> Borrowed: borrow
+  Borrowed --> Available: return
+  Borrowed --> Overdue: after(14 days)
+  Overdue --> Available: return / chargeFine()
+  Available --> Reserved: reserve
+  Reserved --> Borrowed: borrow
+  Reserved --> Available: after(2 days)
+</pre>
+      <figcaption>Fig. 4: Life cycle of a Book</figcaption>
+    </div>
+    <div class="seg"><h3>In the real world</h3>
+      <p>State diagrams model anything with a status: order tracking (placed, paid, shipped, delivered), vending machines, ATMs, traffic lights and screen flows in an app. They stop illegal moves, such as shipping an unpaid order.</p>
+<pre>enum BookState { AVAILABLE, BORROWED, OVERDUE, RESERVED }
+
+class Book {
+  BookState state = BookState.AVAILABLE;
+  void borrow() {
+    if (state == BookState.AVAILABLE || state == BookState.RESERVED)
+      state = BookState.BORROWED;
+    else
+      throw new IllegalStateException("Cannot borrow in " + state);
+  }
+}</pre>
+      <p style="margin-top:12px"><b>Mini project:</b> implement <code>returnBook()</code> and <code>reserve()</code> the same way, so every arrow in the diagram becomes one method.</p>
+    </div>
+  </div>
+  <div class="foot"><div><b>Sheet</b>4 of 6</div><div><b>Project stage</b>Design</div><div><b>Answers</b>How it changes over time</div></div>
+</section>
+
+<section class="sheet" id="activity">
+  <div class="sheet-head"><h2>Activity Diagram</h2><p>What steps does a process follow, and which can run in parallel?</p></div>
+  <div class="cols">
+    <div class="seg"><h3>Theory</h3>
+      <p>An activity diagram models a process or an algorithm. Its special strength is showing work that happens at the same time.</p>
+      <ul>
+        <li><b>Fork:</b> one flow splits into concurrent flows.</li>
+        <li><b>Join:</b> the next step waits until every incoming flow has finished.</li>
+        <li><b>Decision:</b> a diamond with guards such as <code>[available]</code>.</li>
+        <li><b>Swimlanes:</b> columns that assign each activity to a class or actor.</li>
+      </ul>
+    </div>
+    <div class="seg fig"><h3>The diagram</h3>
+<pre class="mermaid" style="background:none;border:0;padding:0">
+flowchart TD
+  S(( )):::dot --> A[Receive borrow request]
+  A --> F1["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]:::bar
+  F1 --> B[Check loan limit]
+  F1 --> C[Check book availability]
+  B --> D{Under limit?}
+  C --> E{Available?}
+  D -- no --> X1((( ))):::dot
+  E -- no --> X2((( ))):::dot
+  D -- yes --> J1["&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]:::bar
+  E -- yes --> J1
+  J1 --> G[Record loan]
+  G --> X3((( ))):::dot
+  classDef bar fill:#10203d,stroke:#10203d
+  classDef dot fill:#10203d,stroke:#10203d
+</pre>
+      <figcaption>Fig. 5: Borrow request workflow</figcaption>
+    </div>
+    <div class="seg"><h3>In the real world</h3>
+      <p>Activity diagrams describe business workflows, checkout flows, approval chains and build pipelines. Analysts use them to explain a process to non-programmers, and developers use them to plan algorithms with parallel steps.</p>
+      <p>The diagram above comes from the course registration example in the lecture: both checks start together and the loan is recorded only when both succeed.</p>
+      <p><b>Mini project:</b> draw the <i>Return Book</i> process with a decision for late returns, then add swimlanes for Member, Librarian and System.</p>
+    </div>
+  </div>
+  <div class="foot"><div><b>Sheet</b>5 of 6</div><div><b>Project stage</b>Analysis and design</div><div><b>Answers</b>What happens, and in parallel</div></div>
+</section>
+
+<section class="sheet" id="package">
+  <div class="sheet-head"><h2>Package Diagram</h2><p>How is the system grouped into parts, and who depends on whom?</p></div>
+  <div class="cols">
+    <div class="seg"><h3>Theory</h3>
+      <p>Packages group related elements such as classes or other packages. A package diagram shows the large-scale structure of a system.</p>
+      <ul>
+        <li><b>Package:</b> a folder-shaped box, often tagged <code>&laquo;subsystem&raquo;</code>.</li>
+        <li><b>Dependency:</b> a dashed arrow from A to B means A relies on functionality provided by B.</li>
+        <li><b>Impact:</b> changing B may affect A, so fewer dependencies mean safer changes.</li>
+      </ul>
+    </div>
+    <div class="seg fig"><h3>The diagram</h3>
+<pre class="mermaid" style="background:none;border:0;padding:0">
+flowchart TB
+  V["&laquo;subsystem&raquo;<br/><b>LibraryView</b>"]
+  C["&laquo;subsystem&raquo;<br/><b>LibraryControl</b>"]
+  M["&laquo;subsystem&raquo;<br/><b>LibraryModel</b>"]
+  V -.-> C
+  C -.-> V
+  C -.-> M
+  V -.-> M
+</pre>
+      <figcaption>Fig. 6: View, Control and Model packages</figcaption>
+    </div>
+    <div class="seg"><h3>In the real world</h3>
+      <p>Package diagrams show the architecture of real systems. The layout above is the classic view, control and model split used by many web and desktop apps. In code each package becomes a folder, a Java package or a module.</p>
+<pre>com.library
+ +-- view/     LibraryView.java
+ +-- control/  LibraryControl.java
+ +-- model/    Book.java  Member.java  Loan.java</pre>
+      <p style="margin-top:12px"><b>Mini project:</b> split your console library app into these three packages. Then check that <code>model</code> imports nothing from <code>view</code> or <code>control</code>, so the core logic can change without breaking the screens.</p>
+    </div>
+  </div>
+  <div class="foot"><div><b>Sheet</b>6 of 6</div><div><b>Project stage</b>Architecture</div><div><b>Answers</b>How it is organised</div></div>
+</section>
+
+<section class="join">
+  <h2>How the six sheets fit together</h2>
+  <p>The use case says what is needed. The class and package diagrams show the building blocks and how they are grouped. The sequence, state and activity diagrams show how those blocks behave.</p>
+  <div class="chain"><span>Use case</span><i>needs</i><span>Class + Package</span><i>behave through</i><span>Sequence, State, Activity</span></div>
+</section>
+
+</main>
+</div>
+
+<footer><div class="wrap">Based on lecture material from Lethbridge &amp; Laganière, <i>Object-Oriented Software Engineering</i> (2005).</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+mermaid.initialize({
+  startOnLoad:true, securityLevel:"loose", theme:"base",
+  themeVariables:{
+    fontFamily:'"JetBrains Mono",Consolas,monospace', fontSize:"13px",
+    primaryColor:"#dfe7fb", primaryBorderColor:"#10203d", primaryTextColor:"#10203d",
+    lineColor:"#10203d", secondaryColor:"#fff4c7", tertiaryColor:"#ffffff",
+    actorBkg:"#dfe7fb", actorBorder:"#10203d", actorTextColor:"#10203d", actorLineColor:"#10203d",
+    signalColor:"#10203d", signalTextColor:"#10203d", noteBkgColor:"#fff4c7", noteTextColor:"#10203d",
+    labelBoxBkgColor:"#dfe7fb", labelBoxBorderColor:"#10203d", labelTextColor:"#10203d",
+    loopTextColor:"#10203d", activationBkgColor:"#f2c230", activationBorderColor:"#10203d",
+    classText:"#10203d"
+  }
+});
+</script>
+</body>
+</html>
