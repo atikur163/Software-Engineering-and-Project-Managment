@@ -931,10 +931,5 @@ Contributions are welcome!
 
 ---
 
-## 📄 License
-
-This project is licensed under the **MIT License** — feel free to use it for learning and teaching.
 
 ---
-
-⭐ **If this guide helped you, please give the repo a star!**
